@@ -5,7 +5,7 @@ namespace EventManagement.DTOs;
 /// <summary>
 /// Request body for creating or updating an event.
 /// </summary>
-public class EventRequest
+public class EventRequest : IValidatableObject
 {
 	/// <summary>
 	/// Event title. Required.
@@ -29,4 +29,21 @@ public class EventRequest
 	/// </summary>
 	[Required]
 	public DateTime? EndAt { get; set; }
+
+	/// <summary>
+	/// Validates that <see cref="EndAt"/> is later than <see cref="StartAt"/>.
+	/// Required fields are checked by <see cref="RequiredAttribute"/>.
+	/// </summary>
+	/// <param name="validationContext">Not used.</param>
+	/// <returns>Validation errors; empty if the request is valid.</returns>
+	public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+	{
+		if (StartAt is null || EndAt is null)
+			yield break;
+
+		if (EndAt <= StartAt)
+			yield return new ValidationResult(
+				"EndAt must be later than StartAt.",
+				[nameof(EndAt)]);
+	}
 }
