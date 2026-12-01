@@ -1,6 +1,59 @@
 @EventManagement_HostAddress = http://localhost:5017
 
-GET {{EventManagement_HostAddress}}/weatherforecast/
+### Get all events
+GET {{EventManagement_HostAddress}}/events
 Accept: application/json
 
-###
+### Create an event (201 Created)
+# @name createEvent
+POST {{EventManagement_HostAddress}}/events
+Content-Type: application/json
+
+{
+  "title": "Team meeting",
+  "description": "Weekly sync",
+  "startAt": "2026-12-10T10:00:00",
+  "endAt": "2026-12-10T11:00:00"
+}
+
+### Id of the event created above
+@eventId = {{createEvent.response.body.$.id}}
+
+### Get the created event by id (200 OK)
+GET {{EventManagement_HostAddress}}/events/{{eventId}}
+Accept: application/json
+
+### Replace the created event (200 OK)
+PUT {{EventManagement_HostAddress}}/events/{{eventId}}
+Content-Type: application/json
+
+{
+  "title": "Team meeting (moved)",
+  "startAt": "2026-12-11T10:00:00",
+  "endAt": "2026-12-11T11:30:00"
+}
+
+### Delete the created event (204 No Content)
+DELETE {{EventManagement_HostAddress}}/events/{{eventId}}
+
+### Get a non-existent event (404 Not Found)
+GET {{EventManagement_HostAddress}}/events/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+### Create with missing required fields (400 Bad Request)
+POST {{EventManagement_HostAddress}}/events
+Content-Type: application/json
+
+{
+  "description": "No title and no dates"
+}
+
+### Create with EndAt earlier than StartAt (400 Bad Request)
+POST {{EventManagement_HostAddress}}/events
+Content-Type: application/json
+
+{
+  "title": "Invalid dates",
+  "startAt": "2026-12-10T11:00:00",
+  "endAt": "2026-12-10T10:00:00"
+}
