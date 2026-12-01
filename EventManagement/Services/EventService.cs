@@ -1,5 +1,6 @@
 using EventManagement.DTOs;
 using EventManagement.Interfaces;
+using EventManagement.Mappings;
 using EventManagement.Models;
 
 namespace EventManagement.Services;
@@ -17,32 +18,48 @@ public class EventService : IEventService
 	private readonly List<Event> _events = [];
 
 	/// <inheritdoc/>
-	public EventResponse Create(EventRequest request)
-	{
-		throw new NotImplementedException();
-	}
-
-	/// <inheritdoc/>
-	public bool Delete(Guid id)
-	{
-		throw new NotImplementedException();
-	}
-
-	/// <inheritdoc/>
 	public IReadOnlyList<EventResponse> GetAll()
 	{
-		throw new NotImplementedException();
+		return _events.ConvertAll(x => x.ToResponse());
 	}
 
 	/// <inheritdoc/>
 	public EventResponse? GetById(Guid id)
 	{
-		throw new NotImplementedException();
+		return _events.FirstOrDefault(e => e.Id == id)?.ToResponse();
+	}
+
+	/// <inheritdoc/>
+	public EventResponse Create(EventRequest request)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+
+		var newEvent = request.ToEvent(Guid.NewGuid());
+		_events.Add(newEvent);
+
+		return newEvent.ToResponse();
 	}
 
 	/// <inheritdoc/>
 	public EventResponse? Update(Guid id, EventRequest request)
 	{
-		throw new NotImplementedException();
+		ArgumentNullException.ThrowIfNull(request);
+
+		var index = _events.FindIndex(e => e.Id == id);
+
+		if (index == -1)
+		{
+			return null;
+		}
+
+		_events[index] = request.ToEvent(id);
+
+		return _events[index].ToResponse();
+	}
+
+	/// <inheritdoc/>
+	public bool Delete(Guid id)
+	{
+		return _events.RemoveAll(e => e.Id == id) > 0;
 	}
 }
