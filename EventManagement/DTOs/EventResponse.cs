@@ -1,4 +1,3 @@
-
 namespace EventManagement.DTOs;
 
 /// <summary>
